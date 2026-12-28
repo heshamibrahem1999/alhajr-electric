@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الهاجر للكهرباء — مثال تجريبي</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+  body{background:#f4f6f8;color:#17202a;padding-bottom:96px}
+  header{background:linear-gradient(135deg,#0b3b5e,#0e6ba8);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+  header h1{font-size:24px;margin-bottom:4px}
+  header p{font-size:14px;opacity:.92}
+  .badge{display:inline-block;background:#ffc531;color:#17202a;font-weight:700;font-size:12px;padding:3px 10px;border-radius:20px;margin-top:10px}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  .search{width:100%;padding:13px 16px;border:2px solid #d7e1e8;border-radius:14px;font-size:16px;background:#fff}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
+  .chip{flex:0 0 auto;border:2px solid #0e6ba8;background:#fff;color:#0e6ba8;font-weight:700;padding:8px 16px;border-radius:22px;cursor:pointer;font-size:14px}
+  .chip.on{background:#0e6ba8;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:12px}
+  .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(11,59,94,.08);display:flex;flex-direction:column;gap:8px}
+  .tile{height:74px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
+  .card h3{font-size:15px;line-height:1.45;min-height:44px}
+  .cat{font-size:12px;color:#6b7a86}
+  .price{font-size:19px;font-weight:800;color:#0b3b5e}
+  .price small{font-size:12px;font-weight:600;color:#6b7a86}
+  .add{margin-top:auto;background:#1faa55;color:#fff;border:0;border-radius:11px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
+  .add:active{transform:scale(.98)}
+  .owner{display:none;gap:6px;align-items:center;font-size:13px;color:#6b7a86}
+  body.owner-mode .owner{display:flex}
+  .owner button{width:30px;height:30px;border-radius:8px;border:1px solid #d7e1e8;background:#fff;font-size:17px;cursor:pointer}
+  .bar{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.13);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .bar .total{font-weight:800;font-size:17px}
+  .bar .total small{display:block;font-weight:600;color:#6b7a86;font-size:12px}
+  .send{background:#1faa55;color:#fff;border:0;border-radius:13px;padding:14px 22px;font-size:16px;font-weight:800;cursor:pointer}
+  .send:disabled{background:#b9c6cf;cursor:not-allowed}
+  .note{background:#fff8e1;border:1px solid #ffe08a;border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.7;margin-top:18px}
+  .ownerbtn{margin-top:14px;width:100%;background:#17202a;color:#fff;border:0;border-radius:13px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
+  .empty{text-align:center;color:#6b7a86;padding:34px 0;font-size:15px}
+  footer{text-align:center;color:#6b7a86;font-size:13px;padding:20px 10px 6px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ الهاجر للكهرباء</h1>
+  <p>أسلاك · مفاتيح · قواطع · لوحات · إضاءة — قطاعي وجملة</p>
+  <span class="badge">مثال تجريبي: المنتجات والأسعار توضيحية</span>
+</header>
+
+<div class="wrap">
+  <input class="search" id="q" type="search" placeholder="ابحث عن منتج… مثال: سلك، قاطع، لمبة">
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>لا توجد منتجات مطابقة. جرّب كلمة أخرى.</div>
+
+  <div class="note">
+    <strong>إزاي الطلب بيتم؟</strong><br>
+    الزبون يختار المنتجات، ويضغط «إرسال الطلب واتساب»، فيوصل لصاحب المحل طلب جاهز بالأصناف والكميات والإجمالي على رقمه مباشرة.
+  </div>
+
+  <button class="ownerbtn" id="ownerBtn">وضع صاحب المحل: تعديل الأسعار من الموبايل</button>
+  <div class="note" id="ownerNote" hidden>
+    ده اللي صاحب المحل بيشوفه: يقدر يزوّد أو ينقّص سعر أي منتج من موبايله في ثواني لما الأسعار تتغير، من غير ما يكلم حد.
+  </div>
+
+  <footer>في نسخة المحل الحقيقية: اسم المحل وشعاره ومنتجاته وأسعاره ورقم الواتساب الخاص به.</footer>
+</div>
+
+<div class="bar">
+  <div class="total"><small id="count">السلة فارغة</small><span id="total">0 جنيه</span></div>
+  <button class="send" id="send" disabled>إرسال الطلب واتساب</button>
+</div>
+
+<script>
+const PRODUCTS = [
+  {id:1,  name:"سلك نحاس 2.5 مم — لفة 100 متر", cat:"أسلاك وكابلات", price:2850, icon:"〰️", color:"#0e6ba8"},
+  {id:2,  name:"سلك نحاس 1.5 مم — لفة 100 متر", cat:"أسلاك وكابلات", price:1750, icon:"〰️", color:"#1283c4"},
+  {id:3,  name:"خرطوم كهرباء 16 مم — لفة", cat:"أسلاك وكابلات", price:420, icon:"🌀", color:"#2a9d8f"},
+  {id:4,  name:"مفتاح مفرد", cat:"مفاتيح وفيش", price:85, icon:"🔘", color:"#e76f51"},
+  {id:5,  name:"فيشة مزدوجة", cat:"مفاتيح وفيش", price:120, icon:"🔌", color:"#f4a261"},
+  {id:6,  name:"مفتاح تكييف 45 أمبير", cat:"مفاتيح وفيش", price:520, icon:"❄️", color:"#457b9d"},
+  {id:7,  name:"قاطع أوتوماتيك 32 أمبير", cat:"قواطع ولوحات", price:340, icon:"🛡️", color:"#6d597a"},
+  {id:8,  name:"لوحة توزيع 12 خط", cat:"قواطع ولوحات", price:1450, icon:"🗄️", color:"#355070"},
+  {id:9,  name:"علبة ماجيك", cat:"قواطع ولوحات", price:18, icon:"🧱", color:"#b56576"},
+  {id:10, name:"لمبة LED ‏12 وات", cat:"إضاءة", price:95, icon:"💡", color:"#e9c46a"},
+  {id:11, name:"كشاف LED ‏100 وات", cat:"إضاءة", price:1150, icon:"🔦", color:"#f2cc8f"},
+  {id:12, name:"شريط لحام عازل", cat:"عدد ومستلزمات", price:35, icon:"🎞️", color:"#606c38"}
+];
+const SHOP_WHATSAPP = "201224629734"; // يُستبدل برقم المحل الحقيقي
+let activeCat = "الكل";
+const cart = new Map();
+
+const grid = document.getElementById("grid");
+const chipsBox = document.getElementById("chips");
+const cats = ["الكل", ...new Set(PRODUCTS.map(p => p.cat))];
+
+function fmt(n){ return n.toLocaleString("ar-EG"); }
+
+function renderChips(){
+  chipsBox.innerHTML = cats.map(c =>
+    `<button class="chip ${c===activeCat?"on":""}" data-cat="${c}">${c}</button>`).join("");
+  chipsBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; renderChips(); render(); });
+}
+
+function render(){
+  const q = document.getElementById("q").value.trim();
+  const list = PRODUCTS.filter(p =>
+    (activeCat === "الكل" || p.cat === activeCat) &&
+    (!q || p.name.includes(q) || p.cat.includes(q)));
+  document.getElementById("empty").hidden = list.length > 0;
+  grid.innerHTML = list.map(p => `
+    <div class="card">
+      <div class="tile" style="background:${p.color}">${p.icon}</div>
+      <div class="cat">${p.cat}</div>
+      <h3>${p.name}</h3>
+      <div class="price">${fmt(p.price)} <small>جنيه</small></div>
+      <div class="owner">
+        تعديل السعر:
+        <button onclick="editPrice(${p.id},-10)">−</button>
+        <button onclick="editPrice(${p.id},10)">+</button>
+      </div>
+      <button class="add" onclick="addToCart(${p.id})">أضف للطلب ${cart.get(p.id) ? "· في السلة: " + fmt(cart.get(p.id)) : ""}</button>
+    </div>`).join("");
+  updateBar();
+}
+
+function addToCart(id){ cart.set(id, (cart.get(id) || 0) + 1); render(); }
+function editPrice(id, delta){
+  const p = PRODUCTS.find(x => x.id === id);
+  p.price = Math.max(1, p.price + delta);
+  render();
+}
+
+function cartTotals(){
+  let count = 0, total = 0;
+  cart.forEach((qty, id) => {
+    const p = PRODUCTS.find(x => x.id === id);
+    count += qty; total += qty * p.price;
+  });
+  return {count, total};
+}
+
+function updateBar(){
+  const {count, total} = cartTotals();
+  document.getElementById("count").textContent = count ? `عدد القطع: ${fmt(count)}` : "السلة فارغة";
+  document.getElementById("total").textContent = `${fmt(total)} جنيه`;
+  document.getElementById("send").disabled = count === 0;
+}
+
+document.getElementById("send").onclick = () => {
+  const {total} = cartTotals();
+  const lines = ["السلام عليكم، عايز أطلب الآتي:"];
+  cart.forEach((qty, id) => {
+    const p = PRODUCTS.find(x => x.id === id);
+    lines.push(`• ${p.name} × ${qty} = ${fmt(qty * p.price)} جنيه`);
+  });
+  lines.push(`الإجمالي: ${fmt(total)} جنيه`);
+  window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+};
+
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("ownerBtn").onclick = () => {
+  document.body.classList.toggle("owner-mode");
+  document.getElementById("ownerNote").hidden = !document.body.classList.contains("owner-mode");
+};
+
+renderChips();
+render();
+</script>
+</body>
+</html>
